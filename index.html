@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>数学 授業進度確認ツール</title>
+  <meta name="apple-mobile-web-app-title" content="授業進度">
+  <meta name="application-name" content="授業進度">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Crect x='16' y='20' width='68' height='14' rx='7' fill='%231e293b'/%3E%3Crect x='16' y='20' width='48' height='14' rx='7' fill='url(%23g)'/%3E%3Crect x='16' y='43' width='68' height='14' rx='7' fill='%231e293b'/%3E%3Crect x='16' y='43' width='36' height='14' rx='7' fill='%2360a5fa'/%3E%3Crect x='16' y='66' width='42' height='14' rx='7' fill='%231e293b'/%3E%3Crect x='16' y='66' width='26' height='14' rx='7' fill='%2393c5fd'/%3E%3Ccircle cx='74' cy='72' r='16' fill='%2310b981'/%3E%3Cpath d='M66 72 L71.5 77.5 L82.5 66.5' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link id="appleTouchIcon" rel="apple-touch-icon">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button {
+      touch-action: manipulation;
+    }
+    /* スピンボタンを非表示にしてタップ操作しやすく */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+
+  <!-- ===== 上部ヘッダー ===== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shadow-inner overflow-hidden shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <rect width="100" height="100" rx="22" fill="#0f172a"/>
+            <rect x="16" y="20" width="68" height="14" rx="7" fill="#1e293b"/>
+            <rect x="16" y="20" width="48" height="14" rx="7" fill="#3b82f6"/>
+            <rect x="16" y="43" width="68" height="14" rx="7" fill="#1e293b"/>
+            <rect x="16" y="43" width="36" height="14" rx="7" fill="#60a5fa"/>
+            <rect x="16" y="66" width="42" height="14" rx="7" fill="#1e293b"/>
+            <rect x="16" y="66" width="26" height="14" rx="7" fill="#93c5fd"/>
+            <circle cx="74" cy="72" r="16" fill="#10b981"/>
+            <path d="M66 72 L71.5 77.5 L82.5 66.5" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight">数学 授業進度メモ</h1>
+          <p class="text-[11px] text-slate-400 leading-tight">複数学年・クラス横断管理</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnOpenGoalModal" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-xs font-bold text-slate-100 border border-slate-700 transition">
+          🎯 考査目標
+        </button>
+        <button type="button" id="btnCopySummary" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-xs font-bold text-slate-100 border border-slate-700 transition">
+          📋 進度コピー
+        </button>
+        <button type="button" id="btnOpenDataModal" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-xs font-bold text-slate-100 border border-slate-700 transition">
+          ⚙ データ
+        </button>
+        <button type="button" id="btnAddClass" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-xs font-extrabold text-white shadow-sm transition">
+          ＋ クラス追加
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 絞り込みフィルターバー ===== -->
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <!-- 曜日フィルター（今日の授業ボタン＋月〜土） -->
+      <div id="dayFilterBar" class="flex items-center gap-1.5 flex-wrap"></div>
+
+      <!-- 学年フィルターチップ ＆ 科目選択・表示切替 -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="gradeFilterBar" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div class="flex items-center gap-1.5">
+          <select id="subjectFilterSelect" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">全科目</option>
+          </select>
+          <div class="inline-flex bg-slate-100 border border-slate-200 rounded-lg p-0.5" role="group" aria-label="表示切替">
+            <button type="button" data-view-mode="card" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-slate-900 text-white">カード</button>
+            <button type="button" data-view-mode="table" class="px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== メインコンテンツ（クラスカード一覧 / コンパクト表） ===== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-4">
+    <div id="classGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <div id="classTableWrap" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+
+    <!-- 空状態表示 -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 mt-4">
+      <div class="text-3xl">📘</div>
+      <p class="text-sm font-bold text-slate-700">表示できるクラスがありません</p>
+      <p class="text-xs text-slate-500">右上の「＋ クラス追加」から担当クラスを登録してください。</p>
+      <button type="button" id="btnEmptyAdd" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">
+        ＋ 最初のクラスを追加
+      </button>
+    </div>
+  </main>
+
+  <!-- ===== クラス追加・編集モーダル ===== -->
+  <div id="classModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="classModalTitle" class="text-sm font-extrabold text-slate-900">クラスを追加</h2>
+        <button type="button" id="btnCloseClassModal" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="classForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editClassId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inpGrade" class="block text-xs font-bold text-slate-600 mb-1">学年</label>
+            <input type="text" id="inpGrade" list="gradeSuggestions" required placeholder="例：1年 / 高2"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <datalist id="gradeSuggestions">
+              <option value="中1">
+              <option value="中2">
+              <option value="中3">
+              <option value="高1">
+              <option value="高2">
+              <option value="高3">
+            </datalist>
+          </div>
+          <div>
+            <label for="inpClassName" class="block text-xs font-bold text-slate-600 mb-1">クラス名・講座名</label>
+            <input type="text" id="inpClassName" required placeholder="例：A組 / 2組 / 理系α"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="inpSubject" class="block text-xs font-bold text-slate-600 mb-1">科目名</label>
+          <input type="text" id="inpSubject" list="subjectSuggestions" required placeholder="例：数学Ⅰ"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <datalist id="subjectSuggestions">
+            <option value="数学Ⅰ">
+            <option value="数学A">
+            <option value="数学Ⅱ">
+            <option value="数学B">
+            <option value="数学Ⅲ">
+            <option value="数学C">
+            <option value="中学数学">
+          </datalist>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="inpPage" class="block text-xs font-bold text-slate-600 mb-1">教科書ページ</label>
+            <input type="number" id="inpPage" min="0" max="999" value="1"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label for="inpPrintNum" class="block text-xs font-bold text-slate-600 mb-1">プリント番号</label>
+            <input type="number" id="inpPrintNum" min="0" max="999" value="1"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="inpPrintName" class="block text-xs font-bold text-slate-600 mb-1">自作プリントの単元名（任意）</label>
+          <input type="text" id="inpPrintName" placeholder="例：三角比 / 確率分布"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold text-slate-600 mb-1.5">授業のある曜日（複数選択可）</span>
+          <div id="modalDayCheckboxes" class="grid grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button type="button" id="btnDeleteClassInModal" class="hidden px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
+            削除
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btnCancelClassModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              キャンセル
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm">
+              保存する
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 授業履歴モーダル ===== -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="historyModalTitle" class="text-sm font-extrabold text-slate-900 truncate pr-2">進度履歴</h2>
+        <button type="button" id="btnCloseHistoryModal" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 font-bold shrink-0">✕</button>
+      </div>
+      <div id="historyList" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" id="btnCloseHistoryBottom" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 考査目標設定モーダル ===== -->
+  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">科目別 考査目標ライン</h2>
+          <p class="text-[11px] text-slate-500">設定すると各クラスに「あと何p／何枚」が表示されます</p>
+        </div>
+        <button type="button" id="btnCloseGoalModal" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="goalList" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" id="btnCancelGoalModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">キャンセル</button>
+        <button type="button" id="btnSaveGoals" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm">目標を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== データ管理（バックアップ・復元）モーダル ===== -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900">データ管理（バックアップ・移行）</h2>
+        <button type="button" id="btnCloseDataModal" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          データはこの端末のブラウザ内に自動保存されます。PC・スマホ間のデータ移行やバックアップにはJSONファイルをご利用ください。
+        </p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" id="btnExportJson" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition">
+            📤 JSONバックアップを書き出す
+          </button>
+          <button type="button" id="btnImportJson" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+            📥 JSONファイルから復元する
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <span class="text-[11px] text-slate-500">初期サンプルに戻す</span>
+          <button type="button" id="btnResetSample" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-600 text-xs font-bold transition">
+            サンプル初期化
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== トースト通知 ===== -->
+  <div id="toast" class="fixed left-1/2 bottom-5 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== 定数・ストレージキー =====
+      const STORAGE_KEY = 'math_progress_tracker_v1';
+      const STORAGE_KEY_GOALS = 'math_progress_goals_v1';
+      const CIRCLED_NUMS = ['', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
+      const WEEKDAYS_ALL = ['日', '月', '火', '水', '木', '金', '土'];
+      const SELECTABLE_DAYS = ['月', '火', '水', '木', '金', '土'];
+
+      // 初回起動時のサンプルデータ（複数学年・複数科目の例／メモは空欄）
+      const SAMPLE_CLASSES = [
+        {
+          id: 'cls_sample_1',
+          grade: '高1',
+          className: '1組',
+          subject: '数学Ⅰ',
+          days: ['月', '水', '金'],
+          page: 118,
+          pageDetail: '例題6まで（次：練習23〜）',
+          printName: '三角比',
+          printNum: 3,
+          memo: '',
+          updatedAt: Date.now() - 3600 * 1000 * 2,
+          history: [
+            { date: '12/10 14:20', page: 117, pageDetail: '余弦定理の導入まで', printName: '三角比', printNum: 2, memo: '' }
+          ]
+        },
+        {
+          id: 'cls_sample_2',
+          grade: '高1',
+          className: '2組',
+          subject: '数学Ⅰ',
+          days: ['火', '木', '金'],
+          page: 119,
+          pageDetail: '練習23(2)まで終了',
+          printName: '三角比',
+          printNum: 3,
+          memo: '',
+          updatedAt: Date.now() - 3600 * 1000 * 5,
+          history: []
+        },
+        {
+          id: 'cls_sample_3',
+          grade: '高2',
+          className: '3組',
+          subject: '数学B',
+          days: ['月', '木'],
+          page: 53,
+          pageDetail: '練習1まで終了（次：練習2〜）',
+          printName: '確率分布',
+          printNum: 1,
+          memo: '',
+          updatedAt: Date.now() - 3600 * 1000 * 24,
+          history: []
+        },
+        {
+          id: 'cls_sample_4',
+          grade: '高3',
+          className: '理系α',
+          subject: '数学Ⅲ',
+          days: ['火', '水', '金'],
+          page: 142,
+          pageDetail: '置換積分の練習まで',
+          printName: '不定積分',
+          printNum: 2,
+          memo: '',
+          updatedAt: Date.now() - 3600 * 1000 * 28,
+          history: []
+        }
+      ];
+
+      const SAMPLE_GOALS = {
+        '数学Ⅰ': { targetPage: 130, targetPrint: 6 },
+        '数学B': { targetPage: 68, targetPrint: 5 },
+        '数学Ⅲ': { targetPage: 158, targetPrint: 5 }
+      };
+
+      // ===== アプリ状態 =====
+      const state = {
+        classes: [],
+        goals: {},
+        filterDay: 'ALL',
+        filterGrade: 'ALL',
+        filterSubject: 'ALL',
+        viewMode: 'card',
+        viewingHistoryId: null
+      };
+
+      // ===== ユーティリティ =====
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      // iPhone/Androidのホーム画面追加用アイコン（180x180 PNG）をCanvasで動的生成
+      function generateAppleTouchIcon() {
+        const link = $('appleTouchIcon');
+        if (!link) return;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const drawRoundRect = (x, y, w, h, r) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          };
+
+          // 背景（ダークネイビー）
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 180, 180);
+
+          // 3本の進度バー（背景トラック）
+          ctx.fillStyle = '#1e293b';
+          drawRoundRect(28, 36, 124, 24, 12); ctx.fill();
+          drawRoundRect(28, 78, 124, 24, 12); ctx.fill();
+          drawRoundRect(28, 120, 78, 24, 12); ctx.fill();
+
+          // 3本の進度バー（進捗カラー）
+          const grad = ctx.createLinearGradient(28, 36, 118, 60);
+          grad.addColorStop(0, '#3b82f6');
+          grad.addColorStop(1, '#1d4ed8');
+          ctx.fillStyle = grad;
+          drawRoundRect(28, 36, 88, 24, 12); ctx.fill();
+
+          ctx.fillStyle = '#60a5fa';
+          drawRoundRect(28, 78, 66, 24, 12); ctx.fill();
+
+          ctx.fillStyle = '#93c5fd';
+          drawRoundRect(28, 120, 48, 24, 12); ctx.fill();
+
+          // 右下チェックバッジ
+          ctx.beginPath();
+          ctx.arc(133, 130, 28, 0, Math.PI * 2);
+          ctx.fillStyle = '#10b981';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(119, 130);
+          ctx.lineTo(129, 140);
+          ctx.lineTo(148, 120);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          link.href = canvas.toDataURL('image/png');
+        } catch (e) {
+          console.error('アイコン生成エラー:', e);
+        }
+      }
+
+      // 今日の曜日文字を取得（例：'月'）
+      function getTodayDayChar() {
+        return WEEKDAYS_ALL[new Date().getDay()];
+      }
+
+      // プリント番号を丸数字（①〜⑳）に変換
+      function formatPrintNum(num) {
+        const n = Number(num) || 0;
+        if (n <= 0) return '';
+        return n <= 20 ? CIRCLED_NUMS[n] : `No.${n}`;
+      }
+
+      // タイムスタンプを短い日時表記に整形（MM/DD HH:MM）
+      function formatDateShort(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return '';
+        const mm = d.getMonth() + 1;
+        const dd = d.getDate();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}/${dd} ${hh}:${mi}`;
+      }
+
+      // トースト通知表示
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // 誤操作防止の2回押し確認（alert/confirmを使わない安全設計）
+      function confirmTwice(btn, confirmLabel, onConfirm) {
+        if (!btn) return;
+        if (btn.dataset.pending === '1') {
+          delete btn.dataset.pending;
+          btn.textContent = btn.dataset.origText || btn.textContent;
+          onConfirm();
+          return;
+        }
+        btn.dataset.pending = '1';
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = confirmLabel || 'もう一度押して確定';
+        showToast('もう一度押すと実行されます');
+        setTimeout(() => {
+          if (btn.dataset.pending === '1') {
+            delete btn.dataset.pending;
+            btn.textContent = btn.dataset.origText || btn.textContent;
+          }
+        }, 3000);
+      }
+
+      // クリップボードへコピー（iFrame制限にも対応）
+      function copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'コピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // データの読み込み・保存
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.classes = parsed.map(c => Object.assign({ days: [], history: [] }, c));
+            } else {
+              state.classes = JSON.parse(JSON.stringify(SAMPLE_CLASSES));
+            }
+          } else {
+            state.classes = JSON.parse(JSON.stringify(SAMPLE_CLASSES));
+          }
+        } catch (e) {
+          state.classes = JSON.parse(JSON.stringify(SAMPLE_CLASSES));
+        }
+
+        try {
+          const rawGoals = localStorage.getItem(STORAGE_KEY_GOALS);
+          if (rawGoals) {
+            const parsedGoals = JSON.parse(rawGoals);
+            state.goals = (parsedGoals && typeof parsedGoals === 'object') ? parsedGoals : JSON.parse(JSON.stringify(SAMPLE_GOALS));
+          } else {
+            state.goals = JSON.parse(JSON.stringify(SAMPLE_GOALS));
+          }
+        } catch (e) {
+          state.goals = JSON.parse(JSON.stringify(SAMPLE_GOALS));
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.classes));
+          localStorage.setItem(STORAGE_KEY_GOALS, JSON.stringify(state.goals));
+        } catch (e) {
+          console.error('保存エラー:', e);
+        }
+      }
+
+      // ===== フィルタリング済みリスト取得 =====
+      function getFilteredClasses() {
+        const todayChar = getTodayDayChar();
+        return state.classes.filter(c => {
+          const days = Array.isArray(c.days) ? c.days : [];
+          if (state.filterDay === 'TODAY') {
+            if (!days.includes(todayChar)) return false;
+          } else if (state.filterDay !== 'ALL') {
+            if (!days.includes(state.filterDay)) return false;
+          }
+          if (state.filterGrade !== 'ALL' && c.grade !== state.filterGrade) return false;
+          if (state.filterSubject !== 'ALL' && c.subject !== state.filterSubject) return false;
+          return true;
+        });
+      }
+
+      // 科目目標までの残りテキスト生成（色分けなし）
+      function buildGoalRemainingText(cls) {
+        const g = state.goals && state.goals[cls.subject];
+        if (!g) return '';
+        const tPage = Number(g.targetPage) || 0;
+        const tPrint = Number(g.targetPrint) || 0;
+        if (tPage <= 0 && tPrint <= 0) return '';
+
+        const parts = [];
+        if (tPage > 0) {
+          const remP = tPage - (Number(cls.page) || 0);
+          parts.push(remP > 0 ? `あと ${remP}p（目標 p.${tPage}）` : `p.${tPage} 到達`);
+        }
+        if (tPrint > 0) {
+          const remPr = tPrint - (Number(cls.printNum) || 0);
+          parts.push(remPr > 0 ? `プリントあと ${remPr}枚（目標 ${formatPrintNum(tPrint)}）` : `プリント ${formatPrintNum(tPrint)} 到達`);
+        }
+        return parts.join(' ／ ');
+      }
+
+      // ===== フィルターUI描画 =====
+      function renderFilters() {
+        // 曜日フィルターバー
+        const todayChar = getTodayDayChar();
+        const todayCount = state.classes.filter(c => Array.isArray(c.days) && c.days.includes(todayChar)).length;
+        const dayBar = $('dayFilterBar');
+        dayBar.innerHTML = [
+          `<button type="button" data-day="ALL" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${state.filterDay === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">全曜日</button>`,
+          `<button type="button" data-day="TODAY" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${state.filterDay === 'TODAY' ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'}">📅 今日の授業（${todayChar}・${todayCount}）</button>`
+        ].concat(
+          SELECTABLE_DAYS.map(d => {
+            const active = state.filterDay === d;
+            return `<button type="button" data-day="${d}" class="w-8 h-7 rounded-lg text-xs font-bold transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}</button>`;
+          })
+        ).join('');
+
+        // 学年フィルターバー
+        const grades = Array.from(new Set(state.classes.map(c => c.grade).filter(Boolean)));
+        if (state.filterGrade !== 'ALL' && !grades.includes(state.filterGrade)) {
+          state.filterGrade = 'ALL';
+        }
+
+        const gradeBar = $('gradeFilterBar');
+        gradeBar.innerHTML = [
+          `<button type="button" data-grade="ALL" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${state.filterGrade === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">すべて (${state.classes.length})</button>`
+        ].concat(
+          grades.map(g => {
+            const cnt = state.classes.filter(c => c.grade === g).length;
+            const active = state.filterGrade === g;
+            return `<button type="button" data-grade="${esc(g)}" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(g)} (${cnt})</button>`;
+          })
+        ).join('');
+
+        const subjects = Array.from(new Set(state.classes.map(c => c.subject).filter(Boolean)));
+        if (state.filterSubject !== 'ALL' && !subjects.includes(state.filterSubject)) {
+          state.filterSubject = 'ALL';
+        }
+        const sel = $('subjectFilterSelect');
+        sel.innerHTML = `<option value="ALL">全科目</option>` + subjects.map(s =>
+          `<option value="${esc(s)}" ${state.filterSubject === s ? 'selected' : ''}>${esc(s)}</option>`
+        ).join('');
+
+        // カード／表 切替ボタンの見た目更新
+        document.querySelectorAll('[data-view-mode]').forEach(btn => {
+          const active = btn.dataset.viewMode === state.viewMode;
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-slate-900 text-white'
+            : 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        });
+      }
+
+      // ===== クラス一覧描画（カード表示 / コンパクト表表示） =====
+      function renderCards() {
+        const grid = $('classGrid');
+        const tableWrap = $('classTableWrap');
+        const empty = $('emptyState');
+        const list = getFilteredClasses();
+
+        if (!list.length) {
+          grid.innerHTML = '';
+          tableWrap.innerHTML = '';
+          grid.classList.add('hidden');
+          tableWrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        if (state.viewMode === 'table') {
+          grid.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+          renderCompactTable(list);
+          return;
+        }
+
+        tableWrap.classList.add('hidden');
+        grid.classList.remove('hidden');
+
+        grid.innerHTML = list.map((c, idx) => {
+          const histCount = Array.isArray(c.history) ? c.history.length : 0;
+          const printDisplay = formatPrintNum(c.printNum);
+          const daysStr = Array.isArray(c.days) && c.days.length ? c.days.join('・') : '';
+          const goalText = buildGoalRemainingText(c);
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3.5" data-card-id="${esc(c.id)}">
+              <!-- カードヘッダー -->
+              <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(c.grade)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-extrabold">${esc(c.subject)}</span>
+                    ${daysStr ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">${esc(daysStr)}</span>` : ''}
+                  </div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(c.grade)} ${esc(c.className)}</h2>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[11px] text-slate-400 mr-1" data-updated-label="${esc(c.id)}">${esc(formatDateShort(c.updatedAt))}</span>
+                  <button type="button" data-act="moveUp" data-id="${esc(c.id)}" title="上へ移動" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">↑</button>
+                  <button type="button" data-act="moveDown" data-id="${esc(c.id)}" title="下へ移動" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">↓</button>
+                  <button type="button" data-act="edit" data-id="${esc(c.id)}" title="クラス情報を編集" class="px-2.5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">編集</button>
+                </div>
+              </div>
+
+              <!-- 教科書ページ ＆ 自作プリント番号（2カラム） -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 教科書ページ -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+                  <div class="text-[11px] font-extrabold text-slate-500">📖 教科書ページ</div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-act="pageDec" data-id="${esc(c.id)}" class="w-10 h-10 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 active:bg-slate-200 text-base font-extrabold text-slate-700 shrink-0">−</button>
+                    <div class="flex-1 flex items-center justify-center bg-white border border-slate-300 rounded-xl h-10 px-2">
+                      <span class="text-xs font-bold text-slate-400 mr-1">p.</span>
+                      <input type="number" min="0" max="999" value="${esc(c.page)}" data-field="page" data-id="${esc(c.id)}"
+                        class="w-14 text-center text-base font-extrabold text-slate-900 focus:outline-none">
+                    </div>
+                    <button type="button" data-act="pageInc" data-id="${esc(c.id)}" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-base font-extrabold text-white shrink-0">＋</button>
+                  </div>
+                  <input type="text" value="${esc(c.pageDetail || '')}" data-field="pageDetail" data-id="${esc(c.id)}"
+                    placeholder="例：練習23まで / 次：例題7〜"
+                    class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- 自作プリント番号 -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold text-slate-500">📄 自作プリント</span>
+                    <span class="text-xs font-extrabold text-blue-700" data-print-badge="${esc(c.id)}">${esc((c.printName || '') + (c.printNum > 0 ? printDisplay : ''))}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-act="printDec" data-id="${esc(c.id)}" class="w-10 h-10 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 active:bg-slate-200 text-base font-extrabold text-slate-700 shrink-0">−</button>
+                    <div class="flex-1 flex items-center justify-center bg-white border border-slate-300 rounded-xl h-10 px-2">
+                      <span class="text-xs font-bold text-slate-400 mr-1">No.</span>
+                      <input type="number" min="0" max="999" value="${esc(c.printNum)}" data-field="printNum" data-id="${esc(c.id)}"
+                        class="w-12 text-center text-base font-extrabold text-slate-900 focus:outline-none">
+                    </div>
+                    <button type="button" data-act="printInc" data-id="${esc(c.id)}" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-base font-extrabold text-white shrink-0">＋</button>
+                  </div>
+                  <input type="text" value="${esc(c.printName || '')}" data-field="printName" data-id="${esc(c.id)}"
+                    placeholder="プリント単元名（例：三角比）"
+                    class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+              </div>
+
+              <!-- 考査目標までの残り（設定時のみ・色分けなし） -->
+              ${goalText ? `
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-500 shrink-0">🎯 考査目標まで</span>
+                <span class="text-xs font-extrabold text-slate-800 text-right" data-goal-rem="${esc(c.id)}">${esc(goalText)}</span>
+              </div>
+              ` : ''}
+
+              <!-- メモエリア -->
+              <div class="space-y-1">
+                <label class="block text-[11px] font-extrabold text-slate-500">📝 メモ</label>
+                <textarea rows="2" data-field="memo" data-id="${esc(c.id)}"
+                  placeholder="メモを入力（自動保存）"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y">${esc(c.memo || '')}</textarea>
+              </div>
+
+              <!-- カードフッター（履歴記録・確認） -->
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" data-act="saveHistory" data-id="${esc(c.id)}"
+                  class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
+                  ✓ 今の進度を履歴に記録
+                </button>
+                <button type="button" data-act="openHistory" data-id="${esc(c.id)}"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  履歴を見る (${histCount})
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // コンパクト表描画（1クラス1行で見比べやすい一覧）
+      function renderCompactTable(list) {
+        const tableWrap = $('classTableWrap');
+        const rowsHtml = list.map(c => {
+          const printDisplay = c.printNum > 0 ? `${c.printName || ''}${formatPrintNum(c.printNum)}` : 'なし';
+          const daysStr = Array.isArray(c.days) && c.days.length ? c.days.join('・') : '';
+          const goalText = buildGoalRemainingText(c);
+          const memoShort = (c.memo || '').trim().replace(/\n/g, ' ');
+          return `
+            <tr class="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/80 transition">
+              <td class="px-3 py-2.5 align-middle whitespace-nowrap">
+                <div class="font-extrabold text-xs sm:text-sm text-slate-900">${esc(c.grade)} ${esc(c.className)}</div>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">${esc(c.subject)}</span>
+                  ${daysStr ? `<span class="text-[10px] font-bold text-slate-500">${esc(daysStr)}</span>` : ''}
+                </div>
+              </td>
+              <td class="px-2.5 py-2.5 align-middle whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-act="pageDec" data-id="${esc(c.id)}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">−</button>
+                  <span class="min-w-[44px] text-center text-xs sm:text-sm font-extrabold text-slate-900">p.${esc(c.page)}</span>
+                  <button type="button" data-act="pageInc" data-id="${esc(c.id)}" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">＋</button>
+                </div>
+                ${c.pageDetail ? `<div class="text-[10px] text-slate-500 mt-0.5 max-w-[140px] truncate" title="${esc(c.pageDetail)}">${esc(c.pageDetail)}</div>` : ''}
+              </td>
+              <td class="px-2.5 py-2.5 align-middle whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-act="printDec" data-id="${esc(c.id)}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">−</button>
+                  <span class="min-w-[54px] text-center text-xs font-extrabold text-blue-700">${esc(printDisplay)}</span>
+                  <button type="button" data-act="printInc" data-id="${esc(c.id)}" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">＋</button>
+                </div>
+                ${goalText ? `<div class="text-[10px] text-slate-500 mt-0.5">${esc(goalText)}</div>` : ''}
+              </td>
+              <td class="px-2.5 py-2.5 align-middle hidden sm:table-cell">
+                <div class="text-xs text-slate-600 max-w-[200px] truncate" title="${esc(memoShort)}">${memoShort ? esc(memoShort) : '<span class="text-slate-300">—</span>'}</div>
+              </td>
+              <td class="px-3 py-2.5 align-middle text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-act="saveHistory" data-id="${esc(c.id)}" title="今の進度を履歴に記録" class="px-2 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">✓</button>
+                  <button type="button" data-act="edit" data-id="${esc(c.id)}" class="px-2 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">編集</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tableWrap.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500">
+                  <th class="px-3 py-2.5 whitespace-nowrap">クラス・科目</th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap">教科書</th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap">プリント / 目標まで</th>
+                  <th class="px-2.5 py-2.5 whitespace-nowrap hidden sm:table-cell">メモ</th>
+                  <th class="px-3 py-2.5 text-right whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        renderFilters();
+        renderCards();
+      }
+
+      // ===== クラス追加・編集モーダル制御 =====
+      function renderModalDayCheckboxes(selectedDays) {
+        const set = new Set(Array.isArray(selectedDays) ? selectedDays : []);
+        $('modalDayCheckboxes').innerHTML = SELECTABLE_DAYS.map(d => {
+          const checked = set.has(d);
+          return `
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" name="modalDay" value="${d}" class="peer hidden" ${checked ? 'checked' : ''}>
+              <span class="flex items-center justify-center h-9 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                ${d}
+              </span>
+            </label>
+          `;
+        }).join('');
+      }
+
+      function openClassModal(cls) {
+        const isEdit = Boolean(cls);
+        $('classModalTitle').textContent = isEdit ? 'クラス情報を編集' : 'クラスを追加';
+        $('editClassId').value = isEdit ? cls.id : '';
+        $('inpGrade').value = isEdit ? cls.grade : '';
+        $('inpClassName').value = isEdit ? cls.className : '';
+        $('inpSubject').value = isEdit ? cls.subject : '数学Ⅰ';
+        $('inpPage').value = isEdit ? cls.page : 1;
+        $('inpPrintName').value = isEdit ? (cls.printName || '') : '';
+        $('inpPrintNum').value = isEdit ? (cls.printNum || 0) : 1;
+        renderModalDayCheckboxes(isEdit ? cls.days : []);
+
+        const delBtn = $('btnDeleteClassInModal');
+        delBtn.classList.toggle('hidden', !isEdit);
+        delete delBtn.dataset.pending;
+        delBtn.textContent = '削除';
+
+        $('classModal').classList.remove('hidden');
+      }
+
+      function closeClassModal() {
+        $('classModal').classList.add('hidden');
+      }
+
+      // ===== 考査目標設定モーダル制御 =====
+      function openGoalModal() {
+        const subjects = Array.from(new Set(state.classes.map(c => c.subject).filter(Boolean)));
+        const listEl = $('goalList');
+        if (!subjects.length) {
+          listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">先にクラスを登録してください。</div>`;
+        } else {
+          listEl.innerHTML = subjects.map(s => {
+            const g = state.goals[s] || { targetPage: '', targetPrint: '' };
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2" data-goal-subj="${esc(s)}">
+                <div class="text-xs font-extrabold text-slate-800">${esc(s)}</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">目標ページ (p.)</label>
+                    <input type="number" min="0" max="999" data-goal-page="${esc(s)}" value="${g.targetPage ? esc(g.targetPage) : ''}" placeholder="未設定"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">目標プリント番号</label>
+                    <input type="number" min="0" max="999" data-goal-print="${esc(s)}" value="${g.targetPrint ? esc(g.targetPrint) : ''}" placeholder="未設定"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        $('goalModal').classList.remove('hidden');
+      }
+
+      function closeGoalModal() {
+        $('goalModal').classList.add('hidden');
+      }
+
+      // ===== 履歴モーダル制御 =====
+      function openHistoryModal(cls) {
+        if (!cls) return;
+        state.viewingHistoryId = cls.id;
+        $('historyModalTitle').textContent = `${cls.grade} ${cls.className}（${cls.subject}）の進度履歴`;
+        renderHistoryList(cls);
+        $('historyModal').classList.remove('hidden');
+      }
+
+      function renderHistoryList(cls) {
+        const listEl = $('historyList');
+        const hist = Array.isArray(cls.history) ? cls.history : [];
+        if (!hist.length) {
+          listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">まだ記録がありません。<br>授業後に「✓ 今の進度を履歴に記録」を押すとここに残ります。</div>`;
+          return;
+        }
+        listEl.innerHTML = hist.map((h, i) => {
+          const pStr = h.printNum > 0 ? `${h.printName || 'プリント'}${formatPrintNum(h.printNum)}` : 'なし';
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-700">🕒 ${esc(h.date)}</span>
+                <button type="button" data-del-hist="${i}" class="text-[11px] font-bold text-slate-400 hover:text-red-600 px-1.5 py-0.5 rounded">削除</button>
+              </div>
+              <div class="text-xs font-bold text-slate-900">
+                教科書 p.${esc(h.page)}${h.pageDetail ? `（${esc(h.pageDetail)}）` : ''}　／　プリント：${esc(pStr)}
+              </div>
+              ${h.memo ? `<div class="text-xs text-slate-600 whitespace-pre-wrap pt-0.5">${esc(h.memo)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function closeHistoryModal() {
+        $('historyModal').classList.add('hidden');
+        state.viewingHistoryId = null;
+      }
+
+      // ===== イベント登録 =====
+      function bindEvents() {
+        // 曜日フィルター操作
+        $('dayFilterBar').addEventListener('click', e => {
+          const btn = e.target.closest('[data-day]');
+          if (!btn) return;
+          state.filterDay = btn.dataset.day;
+          renderAll();
+        });
+
+        // フィルター操作
+        $('gradeFilterBar').addEventListener('click', e => {
+          const btn = e.target.closest('[data-grade]');
+          if (!btn) return;
+          state.filterGrade = btn.dataset.grade;
+          renderAll();
+        });
+
+        $('subjectFilterSelect').addEventListener('change', e => {
+          state.filterSubject = e.target.value;
+          renderCards();
+        });
+
+        // カード／表 表示切替
+        document.querySelectorAll('[data-view-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.dataset.viewMode;
+            renderAll();
+          });
+        });
+
+        // クラス追加ボタン
+        $('btnAddClass').addEventListener('click', () => openClassModal(null));
+        $('btnEmptyAdd').addEventListener('click', () => openClassModal(null));
+        $('btnCloseClassModal').addEventListener('click', closeClassModal);
+        $('btnCancelClassModal').addEventListener('click', closeClassModal);
+        $('classModal').addEventListener('click', e => { if (e.target === $('classModal')) closeClassModal(); });
+
+        // クラス保存フォーム
+        $('classForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('editClassId').value;
+          const grade = $('inpGrade').value.trim();
+          const className = $('inpClassName').value.trim();
+          const subject = $('inpSubject').value.trim();
+          const page = Math.max(0, Number($('inpPage').value) || 0);
+          const printName = $('inpPrintName').value.trim();
+          const printNum = Math.max(0, Number($('inpPrintNum').value) || 0);
+          const days = Array.from(document.querySelectorAll('input[name="modalDay"]:checked')).map(el => el.value);
+
+          if (!grade || !className || !subject) {
+            showToast('学年・クラス名・科目名を入力してください');
+            return;
+          }
+
+          if (id) {
+            const target = state.classes.find(c => c.id === id);
+            if (target) {
+              target.grade = grade;
+              target.className = className;
+              target.subject = subject;
+              target.days = days;
+              target.page = page;
+              target.printName = printName;
+              target.printNum = printNum;
+              target.updatedAt = Date.now();
+            }
+            showToast('クラス情報を更新しました');
+          } else {
+            state.classes.push({
+              id: 'cls_' + Date.now(),
+              grade,
+              className,
+              subject,
+              days,
+              page,
+              pageDetail: '',
+              printName,
+              printNum,
+              memo: '',
+              updatedAt: Date.now(),
+              history: []
+            });
+            showToast('クラスを追加しました');
+          }
+          saveData();
+          closeClassModal();
+          renderAll();
+        });
+
+        // 考査目標モーダル操作
+        $('btnOpenGoalModal').addEventListener('click', openGoalModal);
+        $('btnCloseGoalModal').addEventListener('click', closeGoalModal);
+        $('btnCancelGoalModal').addEventListener('click', closeGoalModal);
+        $('goalModal').addEventListener('click', e => { if (e.target === $('goalModal')) closeGoalModal(); });
+        $('btnSaveGoals').addEventListener('click', () => {
+          document.querySelectorAll('[data-goal-subj]').forEach(row => {
+            const subj = row.dataset.goalSubj;
+            const pVal = Math.max(0, Number(row.querySelector('[data-goal-page]')?.value) || 0);
+            const prVal = Math.max(0, Number(row.querySelector('[data-goal-print]')?.value) || 0);
+            if (pVal > 0 || prVal > 0) {
+              state.goals[subj] = { targetPage: pVal, targetPrint: prVal };
+            } else {
+              delete state.goals[subj];
+            }
+          });
+          saveData();
+          closeGoalModal();
+          renderCards();
+          showToast('考査目標を保存しました');
+        });
+
+        // クラス削除
+        $('btnDeleteClassInModal').addEventListener('click', e => {
+          const id = $('editClassId').value;
+          if (!id) return;
+          confirmTwice(e.currentTarget, '本当に削除', () => {
+            state.classes = state.classes.filter(c => c.id !== id);
+            saveData();
+            closeClassModal();
+            renderAll();
+            showToast('クラスを削除しました');
+          });
+        });
+
+        // カード内・表内のボタン操作（＋/−・並び替え・編集・履歴）
+        const handleItemAction = e => {
+          const btn = e.target.closest('[data-act]');
+          if (!btn) return;
+          const act = btn.dataset.act;
+          const id = btn.dataset.id;
+          const idx = state.classes.findIndex(c => c.id === id);
+          if (idx < 0) return;
+          const cls = state.classes[idx];
+
+          if (act === 'pageInc') {
+            cls.page = (Number(cls.page) || 0) + 1;
+            cls.updatedAt = Date.now();
+            saveData();
+            renderCards();
+          } else if (act === 'pageDec') {
+            cls.page = Math.max(0, (Number(cls.page) || 0) - 1);
+            cls.updatedAt = Date.now();
+            saveData();
+            renderCards();
+          } else if (act === 'printInc') {
+            cls.printNum = (Number(cls.printNum) || 0) + 1;
+            cls.updatedAt = Date.now();
+            saveData();
+            renderCards();
+          } else if (act === 'printDec') {
+            cls.printNum = Math.max(0, (Number(cls.printNum) || 0) - 1);
+            cls.updatedAt = Date.now();
+            saveData();
+            renderCards();
+          } else if (act === 'moveUp' && idx > 0) {
+            [state.classes[idx - 1], state.classes[idx]] = [state.classes[idx], state.classes[idx - 1]];
+            saveData();
+            renderCards();
+          } else if (act === 'moveDown' && idx < state.classes.length - 1) {
+            [state.classes[idx], state.classes[idx + 1]] = [state.classes[idx + 1], state.classes[idx]];
+            saveData();
+            renderCards();
+          } else if (act === 'edit') {
+            openClassModal(cls);
+          } else if (act === 'saveHistory') {
+            if (!Array.isArray(cls.history)) cls.history = [];
+            cls.history.unshift({
+              date: formatDateShort(Date.now()),
+              page: cls.page,
+              pageDetail: cls.pageDetail || '',
+              printName: cls.printName || '',
+              printNum: cls.printNum || 0,
+              memo: cls.memo || ''
+            });
+            if (cls.history.length > 50) cls.history.pop();
+            cls.updatedAt = Date.now();
+            saveData();
+            renderCards();
+            showToast('今の進度を履歴に記録しました');
+          } else if (act === 'openHistory') {
+            openHistoryModal(cls);
+          }
+        };
+        $('classGrid').addEventListener('click', handleItemAction);
+        $('classTableWrap').addEventListener('click', handleItemAction);
+
+        // カード内の直接入力（自動保存）
+        $('classGrid').addEventListener('input', e => {
+          const el = e.target.closest('[data-field]');
+          if (!el) return;
+          const id = el.dataset.id;
+          const field = el.dataset.field;
+          const cls = state.classes.find(c => c.id === id);
+          if (!cls) return;
+
+          if (field === 'page' || field === 'printNum') {
+            cls[field] = Math.max(0, Number(el.value) || 0);
+          } else {
+            cls[field] = el.value;
+          }
+          cls.updatedAt = Date.now();
+          saveData();
+
+          // タイムスタンプとプリント表示バッジ・目標残りのみ軽量更新
+          const upEl = document.querySelector(`[data-updated-label="${CSS.escape(id)}"]`);
+          if (upEl) upEl.textContent = formatDateShort(cls.updatedAt);
+          if (field === 'printName' || field === 'printNum') {
+            const bEl = document.querySelector(`[data-print-badge="${CSS.escape(id)}"]`);
+            if (bEl) bEl.textContent = (cls.printName || '') + (cls.printNum > 0 ? formatPrintNum(cls.printNum) : '');
+          }
+          if (field === 'page' || field === 'printNum') {
+            const gEl = document.querySelector(`[data-goal-rem="${CSS.escape(id)}"]`);
+            if (gEl) gEl.textContent = buildGoalRemainingText(cls);
+          }
+        });
+
+        // 履歴モーダル操作
+        $('btnCloseHistoryModal').addEventListener('click', closeHistoryModal);
+        $('btnCloseHistoryBottom').addEventListener('click', closeHistoryModal);
+        $('historyModal').addEventListener('click', e => { if (e.target === $('historyModal')) closeHistoryModal(); });
+        $('historyList').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-hist]');
+          if (!delBtn || !state.viewingHistoryId) return;
+          const cls = state.classes.find(c => c.id === state.viewingHistoryId);
+          if (!cls || !Array.isArray(cls.history)) return;
+          const idx = Number(delBtn.dataset.delHist);
+          cls.history.splice(idx, 1);
+          saveData();
+          renderHistoryList(cls);
+          renderCards();
+          showToast('履歴を1件削除しました');
+        });
+
+        // 進度テキストコピー
+        $('btnCopySummary').addEventListener('click', () => {
+          const list = getFilteredClasses();
+          if (!list.length) {
+            showToast('コピーするクラスがありません');
+            return;
+          }
+          const lines = list.map(c => {
+            const pStr = c.printNum > 0 ? `${c.printName || 'プリント'}${formatPrintNum(c.printNum)}` : 'なし';
+            const goalStr = buildGoalRemainingText(c);
+            let line = `【${c.grade} ${c.className}｜${c.subject}】教科書 p.${c.page}`;
+            if (c.pageDetail) line += `（${c.pageDetail}）`;
+            line += ` ／ プリント：${pStr}`;
+            if (goalStr) line += `\n  考査目標まで：${goalStr}`;
+            if (c.memo && c.memo.trim()) line += `\n  メモ：${c.memo.trim().replace(/\n/g, ' ')}`;
+            return line;
+          });
+          copyText(lines.join('\n'), '表示中クラスの進度をコピーしました');
+        });
+
+        // データ管理モーダル
+        $('btnOpenDataModal').addEventListener('click', () => $('dataModal').classList.remove('hidden'));
+        $('btnCloseDataModal').addEventListener('click', () => $('dataModal').classList.add('hidden'));
+        $('dataModal').addEventListener('click', e => { if (e.target === $('dataModal')) $('dataModal').classList.add('hidden'); });
+
+        // JSONエクスポート
+        $('btnExportJson').addEventListener('click', () => {
+          const payload = { app: 'math_progress_tracker', version: 2, exportedAt: new Date().toISOString(), classes: state.classes, goals: state.goals };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'math_progress_backup.json';
+          a.click();
+          showToast('バックアップを書き出しました');
+        });
+
+        // JSONインポート
+        $('btnImportJson').addEventListener('click', () => $('importFileInput').click());
+        $('importFileInput').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || ''));
+              const arr = Array.isArray(data) ? data : (Array.isArray(data.classes) ? data.classes : null);
+              if (!arr) throw new Error('Invalid format');
+              state.classes = arr.map(c => Object.assign({ days: [] }, c));
+              if (data && data.goals && typeof data.goals === 'object') {
+                state.goals = data.goals;
+              }
+              saveData();
+              $('dataModal').classList.add('hidden');
+              renderAll();
+              showToast('バックアップから復元しました');
+            } catch (err) {
+              showToast('JSONファイルの形式が正しくありません');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // サンプル初期化
+        $('btnResetSample').addEventListener('click', e => {
+          confirmTwice(e.currentTarget, '本当に初期化', () => {
+            state.classes = JSON.parse(JSON.stringify(SAMPLE_CLASSES));
+            state.goals = JSON.parse(JSON.stringify(SAMPLE_GOALS));
+            state.filterDay = 'ALL';
+            state.filterGrade = 'ALL';
+            state.filterSubject = 'ALL';
+            saveData();
+            $('dataModal').classList.add('hidden');
+            renderAll();
+            showToast('サンプルデータに戻しました');
+          });
+        });
+      }
+
+      // ===== 初期化 =====
+      generateAppleTouchIcon();
+      loadData();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
